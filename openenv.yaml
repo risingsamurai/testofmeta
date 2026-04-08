@@ -1,0 +1,18 @@
+name: rca-agent-env
+version: 1.0
+description: Microservice RCA simulation environment
+
+entry_point: server.environment:RCAEnvironment
+
+tasks:
+  - easy
+  - medium
+  - hard
+
+action_space:
+  type: discrete
+  description: Available RCA investigation actions
+
+observation_space:
+  type: dict
+  description: Metrics, logs, traces, and system state

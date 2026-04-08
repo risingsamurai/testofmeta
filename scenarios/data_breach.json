@@ -1,0 +1,72 @@
+{
+  "scenario_id": "data_breach",
+  "difficulty": "data_breach",
+  "alert": "CRITICAL: Unusual data exfiltration detected. Auth service showing 500% increase in token generation. Database query volumes spiked 800%. Possible credential compromise detected by security monitoring.",
+  "services": {
+    "api_gateway": {
+      "latency_ms": 250,
+      "error_rate": 0.15,
+      "cpu_percent": 45,
+      "memory_percent": 60,
+      "status": "degraded"
+    },
+    "auth_service": {
+      "latency_ms": 800,
+      "error_rate": 0.75,
+      "cpu_percent": 92,
+      "memory_percent": 88,
+      "status": "degraded"
+    },
+    "database": {
+      "latency_ms": 1200,
+      "error_rate": 0.60,
+      "cpu_percent": 89,
+      "memory_percent": 95,
+      "status": "degraded"
+    },
+    "audit_logger": {
+      "latency_ms": 3000,
+      "error_rate": 0.90,
+      "cpu_percent": 40,
+      "memory_percent": 45,
+      "status": "down"
+    },
+    "encryption_service": {
+      "latency_ms": 200,
+      "error_rate": 0.05,
+      "cpu_percent": 30,
+      "memory_percent": 35,
+      "status": "healthy"
+    }
+  },
+  "dependencies": {
+    "api_gateway": ["auth_service", "database"],
+    "auth_service": ["database", "audit_logger"],
+    "database": ["audit_logger"],
+    "audit_logger": [],
+    "encryption_service": []
+  },
+  "anomalies": {
+    "auth_service": {
+      "type": "dependency_failure",
+      "description": "Auth service generating excessive tokens due to compromised credentials. Audit logger down preventing security event recording."
+    },
+    "database": {
+      "type": "error_rate",
+      "description": "Database receiving massive unauthorized query volume from compromised auth tokens."
+    },
+    "audit_logger": {
+      "type": "crash",
+      "description": "Audit logger overwhelmed and crashed, unable to record security events."
+    }
+  },
+  "ground_truth": {
+    "root_cause_service": "auth_service",
+    "root_cause_type": "dependency_failure",
+    "causal_chain": ["audit_logger", "auth_service", "database", "api_gateway"],
+    "affected_services": ["auth_service", "database", "audit_logger", "api_gateway"],
+    "optimal_queries": 5,
+    "max_queries": 30,
+    "summary": "Credential compromise caused auth_service to generate excessive tokens. Audit logger crashed under load preventing security event recording. Database overwhelmed with unauthorized queries."
+  }
+}
